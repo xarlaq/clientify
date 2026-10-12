@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Performance
+
+- **Background blur check.** The game asks for the blur strength every frame, and Clientify
+  answered by checking every module each time. In-world it now rechecks a few times per second;
+  the setting only changes in Clientify's own screens, which still answer right away.
+
 ## 1.0.2
 
 ### Fixes

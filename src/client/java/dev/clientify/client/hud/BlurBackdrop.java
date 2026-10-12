@@ -35,7 +35,16 @@ public final class BlurBackdrop {
 	public static final Identifier TEXTURE_ID = ClientifyClient.id("blur_backdrop");
 	private static final Identifier BLUR_CHAIN = Identifier.withDefaultNamespace("blur");
 
-	private static final boolean V_FLIP = !FabricLoader.getInstance().isModLoaded("vulkanmod");
+	private static final boolean VULKANMOD = FabricLoader.getInstance().isModLoaded("vulkanmod");
+	private static final boolean V_FLIP = !VULKANMOD;
+	/**
+	 * How long the in-world "does a visible module want blur" answer is reused. Vanilla reads the
+	 * blurriness option every frame; the settings it depends on only change in Clientify's screens,
+	 * which take the screen branch of {@link #blurOverride} instead.
+	 */
+	private static final long WANTS_BLUR_REUSE_NANOS = 100_000_000L;
+	private static long wantsBlurCheckedAt;
+	private static boolean wantsBlurInWorld;
 
 	private static TextureTarget target;
 	private static CrossFrameResourcePool pool;
@@ -82,9 +91,7 @@ public final class BlurBackdrop {
 	 * tested here, since VulkanMod does not run in the dev client. Neither is worth a soft edge.
 	 */
 	public static String unsupportedReason() {
-		return FabricLoader.getInstance().isModLoaded("vulkanmod")
-				? "Not supported with VulkanMod."
-				: null;
+		return VULKANMOD ? "Not supported with VulkanMod." : null;
 	}
 
 	/** True when a visible module wants a blurred background this frame. */
@@ -118,7 +125,12 @@ public final class BlurBackdrop {
 		if (mc.gui.screen() != null) {
 			return null;
 		}
-		if (wantsBlur()) {
+		long now = System.nanoTime();
+		if (now - wantsBlurCheckedAt >= WANTS_BLUR_REUSE_NANOS) {
+			wantsBlurCheckedAt = now;
+			wantsBlurInWorld = wantsBlur();
+		}
+		if (wantsBlurInWorld) {
 			return clampStrength(gs.moduleBlurStrength);
 		}
 		return null;
