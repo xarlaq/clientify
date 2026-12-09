@@ -51,7 +51,10 @@ public class WaypointImportScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
 		// A plain dim, NOT vanilla's renderBackground: that one blurs the whole screen, and the mod
 		// has already spent this frame's single allowed blur on its own frosted panels. Calling it
 		// here crashed the client with "Can only blur once per frame" the moment the dialog opened.
@@ -81,7 +84,7 @@ public class WaypointImportScreen extends Screen {
 		Ui.caps(g, "Cancel", px + W - 52 + (40 - Ui.capsW("Cancel", 0.2f)) / 2, py + H - 23,
 				Ui.TEXT_DIM, 0.2f);
 
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+		super.extractRenderState(g);
 	}
 
 	@Override

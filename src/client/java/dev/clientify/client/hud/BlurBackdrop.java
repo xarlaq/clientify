@@ -4,7 +4,9 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
+import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.clientify.client.ClientifyClient;
 import dev.clientify.client.config.ClientifyConfig;
@@ -14,7 +16,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.PostChain;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -48,7 +51,7 @@ public final class BlurBackdrop {
 
 	private static TextureTarget target;
 	private static CrossFrameResourcePool pool;
-	private static WrapTexture wrapper;
+	private static TargetHandle wrapper;
 	private static boolean captured;
 	private static boolean available;
 	/**
@@ -239,25 +242,33 @@ public final class BlurBackdrop {
 			target = new TextureTarget("Clientify blur backdrop", width, height,
 					com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, null);
 			if (wrapper == null) {
-				wrapper = new WrapTexture();
-				mc.getTextureManager().register(TEXTURE_ID, wrapper);
+				wrapper = new TargetHandle();
+				mc.getTextureManager().registerProvider(TEXTURE_ID, new ExternalTextureProvider(wrapper, (id, dir) -> {
+				}));
 			}
-			wrapper.bind(target.getColorTexture(), target.getColorTextureView());
+			wrapper.view = target.getColorTextureView();
 		}
 	}
 
-	/** Exposes the target's color texture to GuiGraphicsExtractor.blit without owning it. */
-	private static final class WrapTexture extends AbstractTexture {
-		void bind(GpuTexture gpuTexture, GpuTextureView view) {
-			this.texture = gpuTexture;
-			this.textureView = view;
+	/**
+	 * Exposes the target's color texture to GuiGraphicsExtractor.blit without owning it. Detach
+	 * only: an external provider's release does nothing, so the TextureTarget alone creates and
+	 * destroys the actual GPU texture, and a resize just points this at the new one.
+	 */
+	private static final class TargetHandle implements TextureHandle {
+		/** The sampling AbstractTexture gave the 26.3 wrapper, kept so chips blur the same. */
+		private final GpuSampler sampler = RenderSystem.getSamplerCache()
+				.getSampler(AddressMode.REPEAT, AddressMode.REPEAT, FilterMode.NEAREST, FilterMode.LINEAR, false);
+		private GpuTextureView view;
+
+		@Override
+		public GpuTextureView textureView() {
+			return view;
 		}
 
 		@Override
-		public void close() {
-			// Detach only — the TextureTarget owns and destroys the actual GPU texture.
-			this.texture = null;
-			this.textureView = null;
+		public GpuSampler sampler() {
+			return sampler;
 		}
 	}
 }

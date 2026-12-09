@@ -128,11 +128,14 @@ public class HudEditorScreen extends Screen {
 	}
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
 		// No blur and no dim in the editor — the raw world stays visible while editing. With no
 		// world to show, vanilla's title panorama stands in (nothing else would clear the screen).
 		if (minecraft.level == null) {
-			extractPanorama(g, partialTick);
+			extractPanorama(g);
 		}
 		DeltaTracker dt = minecraft.getDeltaTracker();
 		// A pass of its own: the HUD pass behind this screen already claimed its rects and cached
@@ -180,8 +183,11 @@ public class HudEditorScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
+		super.extractRenderState(g);
 		// Above the buttons and over the top of everything, like the buttons themselves.
 		Logo.draw(g, logoX, logoY, LOGO);
 		String hint = "Drag to move  ·  Scroll to resize  ·  Arrows to nudge";

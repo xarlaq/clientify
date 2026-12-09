@@ -83,7 +83,7 @@ public final class ModuleManager {
 		// modules that render from vanilla positions (boss bar, scoreboard, tab list), which draw
 		// scattered through the HUD rather than in the pass below.
 		HudElementRegistry.attachElementBefore(VanillaHudElements.MISC_OVERLAYS,
-				ClientifyClient.id("frame_start"), (graphics, deltaTracker) -> {
+				ClientifyClient.id("frame_start"), graphics -> {
 					HudFrame.begin();
 					ChromeMask.beginFrame(ClientifyConfig.global().flatBackgrounds);
 				});
@@ -119,7 +119,8 @@ public final class ModuleManager {
 		return MODULES.values();
 	}
 
-	private static void renderHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+	private static void renderHud(GuiGraphicsExtractor graphics) {
+		DeltaTracker deltaTracker = graphics.deltaTracker();
 		// Also starts a pass here, not only in frame_start: the HUD can be hidden (F1) in ways
 		// that skip that element, and a token that never advances would freeze cached content.
 		HudFrame.begin();

@@ -2,7 +2,7 @@ package dev.clientify.client.gui;
 
 import dev.clientify.client.ClientifyClient;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -35,7 +35,7 @@ public final class Logo {
 	}
 
 	private static void blit(GuiGraphicsExtractor g, int cell, int x, int y, int size, int argb) {
-		g.blit(RenderPipelines.GUI_TEXTURED, SHEET, x, y, cell * CELL, 0, size, size,
+		g.blit(GuiPipeline.TEXTURED, SHEET, x, y, cell * CELL, 0, size, size,
 				CELL, CELL, CELL * 2, CELL, argb);
 	}
 }

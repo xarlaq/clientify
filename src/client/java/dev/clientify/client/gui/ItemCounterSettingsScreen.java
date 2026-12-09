@@ -8,7 +8,7 @@ import dev.clientify.client.modules.WaypointsModule.IconSuggestion;
 import dev.clientify.client.util.Draw;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -42,14 +42,14 @@ public class ItemCounterSettingsScreen extends ModuleSettingsScreen {
 		searchBox = new GlassEditBox(font, 0, 0, 180, 16, Component.literal("Search"), true);
 		searchBox.setPlaceholder("diamond, golden apple…");
 		searchBox.setResponder(q -> suggestions = WaypointsModule.suggestIcons(q, 40));
-		searchBox.visible = false;
+		searchBox.setVisible(false);
 		addRenderableWidget(searchBox);
 	}
 
 	@Override
 	protected void onRowsRenderStart() {
 		super.onRowsRenderStart();
-		searchBox.visible = false;
+		searchBox.setVisible(false);
 	}
 
 	@Override
@@ -85,7 +85,7 @@ public class ItemCounterSettingsScreen extends ModuleSettingsScreen {
 			int x = mainX + 2 + ind;
 			searchBox.resizeTo(Math.min(200, controlRight() - x));
 			searchBox.moveTo(x, y + 3);
-			searchBox.visible = true;
+			searchBox.setVisible(true);
 		}, (e, y) -> false); // the widget takes its own clicks
 	}
 
@@ -148,7 +148,7 @@ public class ItemCounterSettingsScreen extends ModuleSettingsScreen {
 			if (Textures.ensure()) {
 				int n = Textures.SIZE;
 				boolean overBin = iconSlotHit(mx, SLOT_GEAR) && my >= y && my < y + 18;
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.TRASH, iconSlotX(SLOT_GEAR), y + 4,
+				g.blit(GuiPipeline.TEXTURED, Textures.TRASH, iconSlotX(SLOT_GEAR), y + 4,
 						0f, 0f, 10, 10, n, n, n, n, overBin ? 0xFFD86A6A : Ui.TEXT_DIM);
 			}
 		}, (e, y) -> {

@@ -13,7 +13,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -58,7 +58,7 @@ public abstract class PanelScreen extends Screen {
 		initMain();
 		renameBox = new GlassEditBox(font, px + 6, py + HEADER_H + 5, SIDEBAR_W - 11, 15,
 				Component.literal("Profile name"), false);
-		renameBox.visible = false;
+		renameBox.setVisible(false);
 		addRenderableWidget(renameBox);
 	}
 
@@ -101,8 +101,11 @@ public abstract class PanelScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
+		super.extractRenderState(g);
 		if (tooltip != null) {
 			// Split on newlines: a tooltip that has to explain something rarely fits on one line,
 			// and one long line would run off the edge of the screen instead of wrapping.
@@ -159,12 +162,15 @@ public abstract class PanelScreen extends Screen {
 	// ---- rendering ----
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
 		// Outside a world there is no world to show through the panel, so vanilla's title panorama
 		// stands in behind it. It also has to be drawn before the blur capture, since that samples
 		// whatever is already on the screen.
 		if (minecraft.level == null) {
-			extractPanorama(g, partialTick);
+			extractPanorama(g);
 			// The HUD is what normally marks a new frame for the backdrop, and it is not running.
 			dev.clientify.client.hud.BlurBackdrop.newFrame();
 		}
@@ -234,7 +240,7 @@ public abstract class PanelScreen extends Screen {
 		Draw.smoothBorder(g, (int) xr.x(), (int) xr.y(), 16, 16, 4, 0x2AFFFFFF);
 		if (Textures.ensure()) {
 			int n = Textures.SIZE;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.CLOSE, (int) xr.x() + 4, (int) xr.y() + 4,
+			g.blit(GuiPipeline.TEXTURED, Textures.CLOSE, (int) xr.x() + 4, (int) xr.y() + 4,
 					0f, 0f, 8, 8, n, n, n, n, Ui.TEXT);
 		}
 
@@ -282,9 +288,9 @@ public abstract class PanelScreen extends Screen {
 					if (armed) {
 						boolean overReset = inRow && mouseX >= px + SIDEBAR_W - 29 && mouseX < px + SIDEBAR_W - 17;
 						boolean overBin = inRow && mouseX >= px + SIDEBAR_W - 17;
-						g.blit(RenderPipelines.GUI_TEXTURED, Textures.RESET, px + SIDEBAR_W - 26, ry + 4,
+						g.blit(GuiPipeline.TEXTURED, Textures.RESET, px + SIDEBAR_W - 26, ry + 4,
 								0f, 0f, 8, 8, n, n, n, n, overReset ? Ui.TEXT : Ui.TEXT_DIM);
-						g.blit(RenderPipelines.GUI_TEXTURED, Textures.TRASH, px + SIDEBAR_W - 14, ry + 4,
+						g.blit(GuiPipeline.TEXTURED, Textures.TRASH, px + SIDEBAR_W - 14, ry + 4,
 								0f, 0f, 8, 8, n, n, n, n, overBin ? 0xFFFF7A7A : 0xFFD86A6A);
 						if (overReset) {
 							setTooltip("Reset profile to defaults", mouseX, mouseY);
@@ -293,7 +299,7 @@ public abstract class PanelScreen extends Screen {
 						}
 					} else {
 						boolean overPencil = inRow && mouseX >= px + SIDEBAR_W - 17;
-						g.blit(RenderPipelines.GUI_TEXTURED, Textures.PENCIL, px + SIDEBAR_W - 14, ry + 4,
+						g.blit(GuiPipeline.TEXTURED, Textures.PENCIL, px + SIDEBAR_W - 14, ry + 4,
 								0f, 0f, 8, 8, n, n, n, n, overPencil ? Ui.TEXT : Ui.TEXT_DIM);
 					}
 				}
@@ -383,7 +389,7 @@ public abstract class PanelScreen extends Screen {
 		Rect rr = profileRowRect(index);
 		renameBox.moveTo(px + 6, (int) rr.y());
 		renameBox.setValue(name);
-		renameBox.visible = true;
+		renameBox.setVisible(true);
 		setFocused(renameBox);
 	}
 
@@ -396,7 +402,7 @@ public abstract class PanelScreen extends Screen {
 
 	private void endRename() {
 		renamingProfile = null;
-		renameBox.visible = false;
+		renameBox.setVisible(false);
 		setFocused(null);
 	}
 
@@ -413,7 +419,7 @@ public abstract class PanelScreen extends Screen {
 		clickSounded = true;
 		net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
 				net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-						net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1f));
+						net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK));
 	}
 
 	@Override

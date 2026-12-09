@@ -6,13 +6,13 @@ import dev.clientify.client.config.ModuleSettings.ColorSpec;
 import dev.clientify.client.gui.ModuleSettingsScreen;
 import dev.clientify.client.gui.SettingsRowsScreen;
 import dev.clientify.client.hud.HudModule;
+import dev.clientify.client.util.RuntimeTexture;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -124,7 +124,7 @@ public class CrosshairModule extends HudModule {
 	}
 
 	private static CrosshairModule instance;
-	private DynamicTexture customTex;
+	private RuntimeTexture customTex;
 	private String appliedPixels;
 	private int appliedSize;
 	private transient String expandedSection;
@@ -215,11 +215,11 @@ public class CrosshairModule extends HudModule {
 		rows.add(screen.tiles(Style.values().length, 24, 4, () -> s.style.ordinal(), (g, i, x, y, size, hover, sel) -> {
 			if (i < PRESETS.length) {
 				int texSize = PRESET_SIZES[i];
-				g.blit(RenderPipelines.GUI_TEXTURED, PRESETS[i], x + 3, y + 3, 0f, 0f, size - 6, size - 6,
+				g.blit(GuiPipeline.TEXTURED, PRESETS[i], x + 3, y + 3, 0f, 0f, size - 6, size - 6,
 						texSize, texSize, texSize, texSize, -1);
 			} else if (dev.clientify.client.gui.Textures.ensure()) {
 				int n = dev.clientify.client.gui.Textures.SIZE;
-				g.blit(RenderPipelines.GUI_TEXTURED, dev.clientify.client.gui.Textures.PENCIL,
+				g.blit(GuiPipeline.TEXTURED, dev.clientify.client.gui.Textures.PENCIL,
 						x + 4, y + 4, 0f, 0f, size - 8, size - 8, n, n, n, n, -1);
 			}
 		}, i -> s.style = Style.values()[i]));
@@ -339,14 +339,10 @@ public class CrosshairModule extends HudModule {
 			return;
 		}
 		if (customTex == null || appliedSize != n) {
-			customTex = new DynamicTexture(() -> "Clientify custom crosshair", new NativeImage(n, n, true));
-			mc.getTextureManager().register(CUSTOM_ID, customTex);
+			customTex = RuntimeTexture.register(CUSTOM_ID, "Clientify custom crosshair", new NativeImage(n, n, true));
 			appliedSize = n;
 		}
-		NativeImage img = customTex.getPixels();
-		if (img == null) {
-			return;
-		}
+		NativeImage img = customTex.pixels();
 		for (int y = 0; y < n; y++) {
 			for (int x = 0; x < n; x++) {
 				img.setPixel(x, y, pixelAt(s, x, y) ? 0xFFFFFFFF : 0);
@@ -364,7 +360,7 @@ public class CrosshairModule extends HudModule {
 		int y = (g.guiHeight() - size) / 2;
 		Integer highlight = highlightTint(mc, s);
 		int tint = highlight != null ? highlight : s.color.chrome();
-		var pipeline = s.vanillaBlend ? RenderPipelines.CROSSHAIR : RenderPipelines.GUI_TEXTURED;
+		var pipeline = s.vanillaBlend ? GuiPipeline.CROSSHAIR : GuiPipeline.TEXTURED;
 
 		Identifier tex;
 		int texSize;

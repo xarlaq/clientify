@@ -3,12 +3,12 @@ package dev.clientify.client.hud;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.clientify.client.ClientifyClient;
+import dev.clientify.client.util.RuntimeTexture;
 import java.util.function.IntUnaryOperator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -136,7 +136,7 @@ public final class SmallCaps {
 					}
 				}
 			}
-			mc.getTextureManager().register(ATLAS, new DynamicTexture(() -> "Clientify small caps", img));
+			RuntimeTexture.register(ATLAS, "Clientify small caps", img);
 			ready = true;
 		} catch (Throwable t) {
 			ClientifyClient.LOGGER.warn("Small caps glyphs unavailable; using the plain font", t);
@@ -210,7 +210,7 @@ public final class SmallCaps {
 			int u = (letter % COLS) * CELL;
 			int v = (letter / COLS) * CELL;
 			int w = WIDTH[letter];
-			g.blit(RenderPipelines.GUI_TEXTURED, ATLAS, cx, top + BASELINE_DROP, u, v, w, H,
+			g.blit(GuiPipeline.TEXTURED, ATLAS, cx, top + BASELINE_DROP, u, v, w, H,
 					w, H, COLS * CELL, ROWS * CELL, color);
 			cx += w + 1;
 		}

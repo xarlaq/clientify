@@ -13,7 +13,7 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -349,7 +349,7 @@ public class EffectsHudModule extends HudModule {
 		int tint = ARGB.white(aMul);
 		// The full strip wraps the WHOLE block; content is then inset within it.
 		if (s.vanillaBg == VanillaBg.FULL) {
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, INV_BG, Math.round(ox), Math.round(oy),
+			g.blitSprite(GuiPipeline.TEXTURED, INV_BG, Math.round(ox), Math.round(oy),
 					Math.round(blockW), Math.round(blockH), tint);
 		}
 
@@ -407,12 +407,12 @@ public class EffectsHudModule extends HudModule {
 
 		if (s.vanillaBg == VanillaBg.SLOT) {
 			int slot = Math.round(24 * scale);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_BG, Math.round(iconX), Math.round(iconY),
+			g.blitSprite(GuiPipeline.TEXTURED, SLOT_BG, Math.round(iconX), Math.round(iconY),
 					slot, slot, tint);
 		}
 		int iconPx = Math.round(ICON * scale);
 		float in = cellInset(s) * scale;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, net.minecraft.client.gui.Hud.getMobEffectSprite(e.getEffect()),
+		g.blitSprite(GuiPipeline.TEXTURED, net.minecraft.client.gui.Hud.getMobEffectSprite(e.getEffect()),
 				Math.round(iconX + in), Math.round(iconY + in), iconPx, iconPx, tint);
 
 		float ty = textTop;

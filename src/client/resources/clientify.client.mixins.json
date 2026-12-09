@@ -53,7 +53,8 @@
 		"PlayerTabOverlayMixin",
 		"ScreenMixin",
 		"ClientLevelPrecipitationMixin",
-		"WindowMixin"
+		"WindowMixin",
+		"SlotWidgetMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

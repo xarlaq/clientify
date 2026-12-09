@@ -11,7 +11,7 @@ import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -343,8 +343,7 @@ public class SaturationModule extends TextHudModule implements Templated {
 					img.setPixel(x, y, overlayPalette(OVERLAY_FRAMES[f][y].charAt(x)));
 				}
 			}
-			mc.getTextureManager().register(OVERLAY_IDS[f],
-					new net.minecraft.client.renderer.texture.DynamicTexture(() -> "Clientify saturation overlay", img));
+			dev.clientify.client.util.RuntimeTexture.register(OVERLAY_IDS[f], "Clientify saturation overlay", img);
 		}
 		overlayTexturesReady = true;
 	}
@@ -366,7 +365,7 @@ public class SaturationModule extends TextHudModule implements Templated {
 			}
 			int frame = fraction >= 1 ? 3 : (fraction > 0.5f ? 2 : (fraction > 0.25f ? 1 : 0));
 			int x = right - slot * 8 - 9;
-			g.blit(RenderPipelines.GUI_TEXTURED, OVERLAY_IDS[frame], x, y, 0f, 0f, 9, 9, 9, 9, 9, 9,
+			g.blit(GuiPipeline.TEXTURED, OVERLAY_IDS[frame], x, y, 0f, 0f, 9, 9, 9, 9, 9, 9,
 					s.overlayColor.argbAt(slot, 10));
 		}
 	}
@@ -386,10 +385,10 @@ public class SaturationModule extends TextHudModule implements Templated {
 		g.pose().scale(s.scale, s.scale);
 		for (int slot = 0; slot < 10; slot++) {
 			int x = BAR_W - slot * 8 - 9;
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, FOOD_EMPTY, x, 0, 9, 9);
+			g.blitSprite(GuiPipeline.TEXTURED, FOOD_EMPTY, x, 0, 9, 9);
 			Identifier sprite = fillSprite(sat, slot);
 			if (sprite != null) {
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, 0, 9, 9, s.barColor.argbAt(slot, 10));
+				g.blitSprite(GuiPipeline.TEXTURED, sprite, x, 0, 9, 9, s.barColor.argbAt(slot, 10));
 			}
 		}
 		g.pose().popMatrix();

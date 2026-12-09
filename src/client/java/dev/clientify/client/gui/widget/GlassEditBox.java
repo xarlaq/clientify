@@ -7,7 +7,7 @@ import dev.clientify.client.util.Draw;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -62,7 +62,10 @@ public class GlassEditBox extends EditBox {
 	}
 
 	@Override
-	public void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	public void extractWidgetRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
 		int off = searchIcon ? 17 : 5;
 		int cx = getX() - off;
 		int cy = getY() - (cardH - 8) / 2;
@@ -70,12 +73,12 @@ public class GlassEditBox extends EditBox {
 				isFocused() ? 0x33FFFFFF : Ui.HAIRLINE, 1);
 		if (searchIcon && Textures.ensure()) {
 			int n = Textures.SIZE;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.SEARCH, cx + 5, cy + (cardH - 8) / 2,
+			g.blit(GuiPipeline.TEXTURED, Textures.SEARCH, cx + 5, cy + (cardH - 8) / 2,
 					0f, 0f, 8, 8, n, n, n, n, Ui.TEXT_DIM);
 		}
 		if (!placeholder.isEmpty() && getValue().isEmpty() && !isFocused()) {
 			Ui.str(g, placeholder, getX(), cy + (cardH - 9) / 2 + 1, Ui.TEXT_DIM);
 		}
-		super.extractWidgetRenderState(g, mouseX, mouseY, partialTick);
+		super.extractWidgetRenderState(g);
 	}
 }

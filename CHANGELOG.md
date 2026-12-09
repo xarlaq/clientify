@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### New Minecraft version
+
+Clientify now also runs on Minecraft 26.4.
+
 ### Performance
 
 - **Background blur check.** The game asks for the blur strength every frame, and Clientify

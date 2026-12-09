@@ -79,14 +79,14 @@ public class GuiScaleModule extends HudModule {
 		super("guiscale", "GUI Scale");
 		instance = this;
 		for (Identifier id : BOTTOM_CLUSTER) {
-			HudElementRegistry.replaceElement(id, original -> (graphics, delta) -> {
+			HudElementRegistry.replaceElement(id, original -> graphics -> {
 				float scale = hotbarScale();
 				if (scale == 1f) {
-					original.extractRenderState(graphics, delta);
+					original.extractRenderState(graphics);
 					return;
 				}
 				pushHotbarScale(graphics);
-				original.extractRenderState(graphics, delta);
+				original.extractRenderState(graphics);
 				graphics.pose().popMatrix();
 			});
 		}

@@ -3,7 +3,7 @@ package dev.clientify.client.gui;
 import dev.clientify.client.ClientifyClient;
 import java.util.Map;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -74,7 +74,7 @@ public final class ModuleIcons {
 		}
 		int u = (cell % COLS) * CELL;
 		int v = (cell / COLS) * CELL;
-		g.blit(RenderPipelines.GUI_TEXTURED, ATLAS, x, y, u, v, size, size,
+		g.blit(GuiPipeline.TEXTURED, ATLAS, x, y, u, v, size, size,
 				CELL, CELL, COLS * CELL, ROWS * CELL, argb);
 		return true;
 	}

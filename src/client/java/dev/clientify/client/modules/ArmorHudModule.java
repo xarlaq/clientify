@@ -12,7 +12,7 @@ import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
@@ -611,8 +611,8 @@ public class ArmorHudModule extends HudModule {
 		int cap = Math.max(1, Math.round(CAP * scale));
 		int px = Math.round(x);
 		int py = Math.round(y);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, tw, th, 0, 0, px, py, body, th);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, tw, th, tw - cap, 0, px + body, py, cap, th);
+		g.blitSprite(GuiPipeline.TEXTURED, HOTBAR, tw, th, 0, 0, px, py, body, th);
+		g.blitSprite(GuiPipeline.TEXTURED, HOTBAR, tw, th, tw - cap, 0, px + body, py, cap, th);
 	}
 
 	/**
@@ -647,7 +647,7 @@ public class ArmorHudModule extends HudModule {
 			// the item would have gone, so a filling slot does not shift.
 			if (empty != null) {
 				int side = Math.round(ICON * scale);
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, empty, Math.round(sx + inset),
+				g.blitSprite(GuiPipeline.TEXTURED, empty, Math.round(sx + inset),
 						Math.round(sy + inset), side, side, -1);
 			}
 			return;

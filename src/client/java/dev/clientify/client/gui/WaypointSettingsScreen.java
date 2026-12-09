@@ -16,7 +16,7 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 
@@ -85,7 +85,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 		searchBox.setPlaceholder("Search waypoints…");
 		searchBox.setResponder(q -> {
 		});
-		searchBox.visible = false;
+		searchBox.setVisible(false);
 		addRenderableWidget(searchBox);
 
 		iconSearch = new GlassEditBox(font, 0, 0, 180, 16, Component.literal("Search"), true);
@@ -94,12 +94,12 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 			suggestions = WaypointsModule.suggestIcons(q, 60);
 			suggestionScroll = 0;
 		});
-		iconSearch.visible = false;
+		iconSearch.setVisible(false);
 		addRenderableWidget(iconSearch);
 
 		worldRenameBox = new GlassEditBox(font, 0, 0, SIDEBAR_W - 11, 15,
 				Component.literal("World name"), false);
-		worldRenameBox.visible = false;
+		worldRenameBox.setVisible(false);
 		addRenderableWidget(worldRenameBox);
 		renamingWorld = null;
 	}
@@ -109,7 +109,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 		Rect rr = rowRect(slot);
 		worldRenameBox.moveTo(px + 6, (int) rr.y());
 		worldRenameBox.setValue(WaypointsModule.worldDisplayName(key));
-		worldRenameBox.visible = true;
+		worldRenameBox.setVisible(true);
 		setFocused(worldRenameBox);
 	}
 
@@ -117,7 +117,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 		if (renamingWorld != null) {
 			WaypointsModule.renameWorld(renamingWorld, worldRenameBox.getValue());
 			renamingWorld = null;
-			worldRenameBox.visible = false;
+			worldRenameBox.setVisible(false);
 			setFocused(null);
 			ModuleManager.save();
 		}
@@ -126,8 +126,8 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 	@Override
 	protected void onRowsRenderStart() {
 		super.onRowsRenderStart();
-		searchBox.visible = false;
-		iconSearch.visible = false;
+		searchBox.setVisible(false);
+		iconSearch.setVisible(false);
 	}
 
 	@Override
@@ -248,7 +248,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 							if (armed) {
 								// Right-click armed the row: the bin confirms deletion.
 								boolean overBin = inRow && mouseX >= px + SIDEBAR_W - 17;
-								g.blit(RenderPipelines.GUI_TEXTURED, Textures.TRASH,
+								g.blit(GuiPipeline.TEXTURED, Textures.TRASH,
 										px + SIDEBAR_W - 14, ry + 4, 0f, 0f, 8, 8, n, n, n, n,
 										overBin ? 0xFFFF7A7A : 0xFFD86A6A);
 								if (overBin) {
@@ -256,7 +256,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 								}
 							} else {
 								boolean overPencil = inRow && mouseX >= px + SIDEBAR_W - 17;
-								g.blit(RenderPipelines.GUI_TEXTURED, Textures.PENCIL,
+								g.blit(GuiPipeline.TEXTURED, Textures.PENCIL,
 										px + SIDEBAR_W - 14, ry + 4, 0f, 0f, 8, 8, n, n, n, n,
 										overPencil ? Ui.TEXT : Ui.TEXT_DIM);
 								if (overPencil) {
@@ -294,7 +294,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 			return;
 		}
 		int n = Textures.SIZE;
-		g.blit(RenderPipelines.GUI_TEXTURED, on ? Textures.EYE : Textures.EYE_OFF, x, y,
+		g.blit(GuiPipeline.TEXTURED, on ? Textures.EYE : Textures.EYE_OFF, x, y,
 				0f, 0f, 10, 10, n, n, n, n, hover ? Ui.TEXT : (on ? Ui.TEXT_DIM : 0x66EDEDF2));
 	}
 
@@ -474,7 +474,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 		return new Row(22, (g, y, mx, my) -> {
 			searchBox.resizeTo(mainW - 4 - IMPORT_W - 4);
 			searchBox.moveTo(mainX + 2, y + 3);
-			searchBox.visible = true;
+			searchBox.setVisible(true);
 			searchBox.setPlaceholder("Search " + all().size() + " waypoints…");
 			int bx = mainX + mainW - IMPORT_W - 2;
 			boolean over = mx >= bx && mx < bx + IMPORT_W && my >= y + 3 && my < y + 19
@@ -482,7 +482,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 			Draw.smoothRounded(g, bx, y + 3, IMPORT_W, 16, 4, over ? 0x24FFFFFF : 0x14FFFFFF);
 			if (Textures.ensure()) {
 				int n = Textures.SIZE;
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.IMPORT, bx + (IMPORT_W - 10) / 2, y + 6,
+				g.blit(GuiPipeline.TEXTURED, Textures.IMPORT, bx + (IMPORT_W - 10) / 2, y + 6,
 						0f, 0f, 10, 10, n, n, n, n, over ? Ui.TEXT : Ui.TEXT_DIM);
 			}
 			if (over) {
@@ -530,7 +530,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 					// One slot wider than it was: the bin took a fourth 16px strip off the right.
 					nameBox.resizeTo(Math.min(150, controlRight() - nameX - 66));
 					nameBox.moveTo(nameX, mid - 11);
-					nameBox.visible = true;
+					nameBox.setVisible(true);
 				}
 			} else {
 				MenuFont.draw(g, wp.name, nameX, mid - 9, wp.visible ? Ui.TEXT : Ui.TEXT_DIM,
@@ -546,7 +546,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 				int n = Textures.SIZE;
 				int pencilX = iconSlotX(SLOT_PENCIL);
 				boolean overPencil = iconSlotHit(mx, SLOT_PENCIL) && hover;
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.PENCIL, pencilX, mid - 5,
+				g.blit(GuiPipeline.TEXTURED, Textures.PENCIL, pencilX, mid - 5,
 						0f, 0f, 10, 10, n, n, n, n, overPencil ? Ui.TEXT : Ui.TEXT_DIM);
 				if (overPencil) {
 					setTooltip("Rename waypoint", mx, my);
@@ -556,7 +556,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 				boolean armed = wp == deleteArmedWp;
 				// Armed stays lit whether or not the cursor is on it, so the row that is one click
 				// from going is obvious even after the mouse has wandered off.
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.TRASH, trashX, mid - 5,
+				g.blit(GuiPipeline.TEXTURED, Textures.TRASH, trashX, mid - 5,
 						0f, 0f, 10, 10, n, n, n, n,
 						armed ? 0xFFFF4A4A : (overTrash ? 0xFFFF6666 : Ui.TEXT_DIM));
 				if (overTrash || armed) {
@@ -594,7 +594,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 				renamingWaypoint = wp;
 				GlassEditBox nameBox = fieldBox(0);
 				if (nameBox != null) {
-					nameBox.visible = true;
+					nameBox.setVisible(true);
 					setFocused(nameBox);
 					nameBox.moveCursorToEnd(false);
 				}
@@ -654,7 +654,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 				g.item(icon, x, y + 3);
 			} else if (Textures.ensure()) {
 				int n = Textures.SIZE;
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.PENCIL, x + 4, y + 7, 0f, 0f, 8, 8, n, n, n, n,
+				g.blit(GuiPipeline.TEXTURED, Textures.PENCIL, x + 4, y + 7, 0f, 0f, 8, 8, n, n, n, n,
 						overIcon ? Ui.TEXT : Ui.TEXT_DIM);
 			}
 			if (overIcon) {
@@ -668,7 +668,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 				if (box != null) {
 					box.resizeTo(boxW);
 					box.moveTo(x + i * (boxW + 3), y + 3);
-					box.visible = true;
+					box.setVisible(true);
 				}
 			}
 			if (multi) {
@@ -683,9 +683,9 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 					&& my >= rowY0 && my <= rowY1;
 			if (Textures.ensure()) {
 				int n = Textures.SIZE;
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.COPY, copyX, y + 6, 0f, 0f, 10, 10,
+				g.blit(GuiPipeline.TEXTURED, Textures.COPY, copyX, y + 6, 0f, 0f, 10, 10,
 						n, n, n, n, overCopy ? Ui.TEXT : Ui.TEXT_DIM);
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.SHARE, shareX, y + 6, 0f, 0f, 10, 10,
+				g.blit(GuiPipeline.TEXTURED, Textures.SHARE, shareX, y + 6, 0f, 0f, 10, 10,
 						n, n, n, n, sharePopupWp == wp || overShare ? Ui.accent() : Ui.TEXT_DIM);
 			}
 			if (overCopy) {
@@ -821,12 +821,12 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 
 	/** Hides every pooled row widget (coord boxes, search) so an overlay stays on top. */
 	private void hideRowWidgets() {
-		searchBox.visible = false;
-		worldRenameBox.visible = false;
+		searchBox.setVisible(false);
+		worldRenameBox.setVisible(false);
 		for (int i = 0; i < 8; i++) {
 			GlassEditBox box = fieldBox(i);
 			if (box != null) {
-				box.visible = false;
+				box.setVisible(false);
 			}
 		}
 	}
@@ -851,14 +851,14 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 		Draw.smoothBorder(g, (int) close.x(), (int) close.y(), 16, 16, 4, 0x2AFFFFFF);
 		if (Textures.ensure()) {
 			int n = Textures.SIZE;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.CLOSE, (int) close.x() + 4, (int) close.y() + 4,
+			g.blit(GuiPipeline.TEXTURED, Textures.CLOSE, (int) close.x() + 4, (int) close.y() + 4,
 					0f, 0f, 8, 8, n, n, n, n, Ui.TEXT);
 		}
 		g.fill((int) r.x() + 1, (int) r.y() + 26, (int) (r.x() + r.w()) - 1, (int) r.y() + 27, Ui.HAIRLINE);
 
 		iconSearch.resizeTo((int) r.w() - 16);
 		iconSearch.moveTo((int) r.x() + 8, (int) r.y() + 32);
-		iconSearch.visible = true;
+		iconSearch.setVisible(true);
 
 		int listTop = (int) r.y() + 54;
 		int listBottom = (int) (r.y() + r.h()) - 8;
@@ -1003,7 +1003,7 @@ public class WaypointSettingsScreen extends ModuleSettingsScreen {
 		if (renamingWorld != null) {
 			if (e.isEscape()) {
 				renamingWorld = null;
-				worldRenameBox.visible = false;
+				worldRenameBox.setVisible(false);
 				setFocused(null);
 				return true;
 			}

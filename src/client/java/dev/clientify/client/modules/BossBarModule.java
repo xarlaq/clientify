@@ -11,7 +11,7 @@ import java.util.List;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -165,8 +165,8 @@ public class BossBarModule extends HudModule {
 			int by = Math.round(r.y() + 10 * scale);
 			int bw = Math.round(182 * scale);
 			int bh = Math.round(5 * scale);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_BG, bx, by, bw, bh, tint);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, BAR_FILL, bw, bh, 0, 0, bx, by,
+			g.blitSprite(GuiPipeline.TEXTURED, BAR_BG, bx, by, bw, bh, tint);
+			g.blitSprite(GuiPipeline.TEXTURED, BAR_FILL, bw, bh, 0, 0, bx, by,
 					Math.round(bw * 0.7f), bh, tint);
 		}
 	}

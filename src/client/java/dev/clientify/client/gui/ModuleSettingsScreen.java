@@ -12,7 +12,7 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -60,7 +60,7 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 			templateBox.setPlaceholder(t.placeholder());
 			templateBox.setValue(t.template());
 			templateBox.setResponder(t::setTemplate);
-			templateBox.visible = false;
+			templateBox.setVisible(false);
 			addRenderableWidget(templateBox);
 		} else {
 			templateBox = null;
@@ -80,7 +80,7 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 			GlassEditBox box = new GlassEditBox(font, 0, 0, 150, 14, Component.literal(f.label()), false);
 			box.setValue(f.get().get());
 			box.setResponder(f.set());
-			box.visible = false;
+			box.setVisible(false);
 			box.newlineEscape = true;
 			fieldBoxes.add(box);
 			addRenderableWidget(box);
@@ -90,10 +90,10 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 	@Override
 	protected void onRowsRenderStart() {
 		if (templateBox != null) {
-			templateBox.visible = false;
+			templateBox.setVisible(false);
 		}
 		for (GlassEditBox box : fieldBoxes) {
-			box.visible = false;
+			box.setVisible(false);
 		}
 	}
 
@@ -294,13 +294,13 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 		int boxW = Math.max(40, width - (cursor - x) - tail - 4);
 		box.resizeTo(boxW);
 		box.moveTo(cursor, y + 3);
-		box.visible = true;
+		box.setVisible(true);
 		int right = x + width - 4;
 		if (f.onRemove() != null && Textures.ensure()) {
 			int n = Textures.SIZE;
 			boolean hover = mx >= right - 12 && mx < right && my >= y + 4 && my < y + 16
 					&& my >= rowY0 && my <= rowY1;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.TRASH, right - 11, y + 5, 0f, 0f, 10, 10, n, n, n, n,
+			g.blit(GuiPipeline.TEXTURED, Textures.TRASH, right - 11, y + 5, 0f, 0f, 10, 10, n, n, n, n,
 					hover ? 0xFFFF6666 : 0x66EDEDF2);
 			right -= 14;
 		}
@@ -344,14 +344,14 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 				int n = Textures.SIZE;
 				boolean hover = mx >= lx - 2 && mx < lx + 12 && my >= y + 3 && my < y + 17
 						&& my >= rowY0 && my <= rowY1;
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.TRASH, lx, y + 5, 0f, 0f, 10, 10, n, n, n, n,
+				g.blit(GuiPipeline.TEXTURED, Textures.TRASH, lx, y + 5, 0f, 0f, 10, 10, n, n, n, n,
 						hover ? 0xFFFF6666 : 0x66EDEDF2);
 				lx += 14;
 			}
 			Ui.str(g, f.label(), lx, y + 6, Ui.TEXT);
 			int gearX = resetX() - 18;
 			box.moveTo((hasGear ? gearX : resetX()) - 154, y + 3);
-			box.visible = true;
+			box.setVisible(true);
 			if (hasGear) {
 				boolean gHover = mx >= gearX - 2 && mx < gearX + 14 && my >= y && my < y + 20
 						&& my >= rowY0 && my <= rowY1;
@@ -385,7 +385,7 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 		return new Row(20, (g, y, mx, my) -> {
 			Ui.str(g, "Text", mainX + 2, y + 6, Ui.TEXT);
 			templateBox.moveTo(controlRight() - 155, y + 3);
-			templateBox.visible = true;
+			templateBox.setVisible(true);
 			drawReset(g, y, 20, mx, my);
 		}, (e, y) -> {
 			if (resetHit(e, y, 20)) {
@@ -428,7 +428,7 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 		Draw.smoothBorder(g, (int) br.x(), (int) br.y(), 16, 16, 8, 0x2AFFFFFF);
 		if (Textures.ensure()) {
 			int n = Textures.SIZE;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.ARROW_LEFT, (int) br.x() + 4, (int) br.y() + 4,
+			g.blit(GuiPipeline.TEXTURED, Textures.ARROW_LEFT, (int) br.x() + 4, (int) br.y() + 4,
 					0f, 0f, 8, 8, n, n, n, n, Ui.TEXT);
 		}
 		MenuFont.draw(g, module.displayName().toUpperCase(java.util.Locale.ROOT), mainX + 24, py + HEADER_H + 8,
@@ -438,7 +438,7 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 		boolean raHover = ra.contains(mouseX, mouseY);
 		if (Textures.ensure()) {
 			int n = Textures.SIZE;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.RESET, (int) ra.x(), (int) ra.y(),
+			g.blit(GuiPipeline.TEXTURED, Textures.RESET, (int) ra.x(), (int) ra.y(),
 					0f, 0f, RESET_W, RESET_W, n, n, n, n, raHover ? Ui.TEXT : 0x66EDEDF2);
 		}
 		if (raHover) {
@@ -450,7 +450,7 @@ public class ModuleSettingsScreen extends SettingsRowsScreen {
 			boolean rpHover = rp.contains(mouseX, mouseY);
 			if (Textures.ensure()) {
 				int n = Textures.SIZE;
-				g.blit(RenderPipelines.GUI_TEXTURED, Textures.MOVE, (int) rp.x(), (int) rp.y(),
+				g.blit(GuiPipeline.TEXTURED, Textures.MOVE, (int) rp.x(), (int) rp.y(),
 						0f, 0f, RESET_W, RESET_W, n, n, n, n, rpHover ? Ui.TEXT : 0x66EDEDF2);
 			}
 			if (rpHover) {

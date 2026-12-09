@@ -78,12 +78,13 @@ public class ShulkerTooltipModule extends HudModule {
 	}
 
 	/**
-	 * Draws the held-open tooltip in place of the hovered one. Returns true when it took over, in
-	 * which case the caller must not draw the normal tooltip.
+	 * Starts, keeps or drops the lock for this frame, and says whether it holds. 26.4 gives every
+	 * slot its own tooltip, set while the slots render, so the screen asks this before them and
+	 * each slot stays quiet while it holds (see {@link #isLocked()}).
 	 *
 	 * @param hovered the stack under the pointer, empty if none — only used to start a lock
 	 */
-	public static boolean renderLocked(GuiGraphicsExtractor g, Font font, ItemStack hovered, int mouseX, int mouseY) {
+	public static boolean updateLock(ItemStack hovered, int mouseX, int mouseY) {
 		if (instance == null || !instance.isEnabled() || !(instance.settings() instanceof Settings s)
 				|| !s.lockTooltip || !instance.lockKey.isHeld()) {
 			lockedStack = ItemStack.EMPTY;
@@ -97,13 +98,31 @@ public class ShulkerTooltipModule extends HudModule {
 			lockedX = mouseX;
 			lockedY = mouseY;
 		}
+		return true;
+	}
+
+	/** Whether a tooltip is held open, as last decided by {@link #updateLock}. */
+	public static boolean isLocked() {
+		return !lockedStack.isEmpty();
+	}
+
+	/**
+	 * Draws the held-open tooltip in place of the hovered one. Returns true when it took over, in
+	 * which case the caller must not draw the normal tooltip.
+	 *
+	 * @param hovered the stack under the pointer, empty if none — only used to start a lock
+	 */
+	public static boolean renderLocked(GuiGraphicsExtractor g, Font font, ItemStack hovered, int mouseX, int mouseY) {
+		if (!updateLock(hovered, mouseX, mouseY)) {
+			return false;
+		}
 		Minecraft mc = Minecraft.getInstance();
 		gridDrawn = false;
 		// Drawn now rather than deferred, so the item the pointer finds inside it can claim the
 		// deferred slot and land on top.
 		g.tooltip(font, tooltipOf(mc, lockedStack), lockedX, lockedY,
 				DefaultTooltipPositioner.INSTANCE,
-				lockedStack.get(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE), true);
+				lockedStack.get(net.minecraft.core.component.DataComponents.TOOLTIP_STYLE), 1);
 		ItemStack inside = itemAt(mouseX, mouseY);
 		if (!inside.isEmpty()) {
 			g.setTooltipForNextFrame(font, inside, mouseX, mouseY);

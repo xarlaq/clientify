@@ -2,7 +2,7 @@ package dev.clientify.mixin.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import dev.clientify.client.modules.CrosshairModule;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -20,9 +20,9 @@ public abstract class GuiCrosshairMixin {
 	@WrapOperation(
 			method = "extractCrosshair",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V")
 	)
-	private void clientify$customCrosshair(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite,
+	private void clientify$customCrosshair(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite,
 			int x, int y, int w, int h, Operation<Void> original) {
 		if (CrosshairModule.replacesVanilla() && sprite.getPath().equals("hud/crosshair")) {
 			CrosshairModule.renderCurrent(graphics);

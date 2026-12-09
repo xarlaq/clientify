@@ -41,7 +41,7 @@ public abstract class GameRendererMixin {
 					target = "Lnet/minecraft/client/renderer/LevelRenderer;render("
 							+ "Lcom/mojang/blaze3d/resource/GraphicsResourceAllocator;Z"
 							+ "Lnet/minecraft/client/renderer/state/level/CameraRenderState;"
-							+ "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Lorg/joml/Vector4f;ZZ)V"))
+							+ "Lcom/mojang/renderpearl/api/buffers/GpuBufferSlice;Z)V"))
 	private void clientify$captureFrame(CallbackInfo ci, @Local Matrix4f projectionMatrix,
 			@Local CameraRenderState cameraState) {
 		WaypointsModule.captureFrame(cameraState.pos, projectionMatrix, cameraState.viewRotationMatrix);

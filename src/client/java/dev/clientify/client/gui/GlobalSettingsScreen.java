@@ -13,7 +13,7 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -200,7 +200,7 @@ public class GlobalSettingsScreen extends SettingsRowsScreen {
 		Draw.smoothBorder(g, (int) br.x(), (int) br.y(), 16, 16, 8, 0x2AFFFFFF);
 		if (Textures.ensure()) {
 			int n = Textures.SIZE;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.ARROW_LEFT, (int) br.x() + 4, (int) br.y() + 4,
+			g.blit(GuiPipeline.TEXTURED, Textures.ARROW_LEFT, (int) br.x() + 4, (int) br.y() + 4,
 					0f, 0f, 8, 8, n, n, n, n, Ui.TEXT);
 		}
 		MenuFont.draw(g, "SETTINGS", mainX + 24, py + HEADER_H + 8, Ui.TEXT, MenuFont.Size.TITLE, false, 1.2f);

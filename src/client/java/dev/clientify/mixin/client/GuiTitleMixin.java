@@ -1,11 +1,9 @@
 package dev.clientify.mixin.client;
 
 import dev.clientify.client.modules.TitleModule;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,7 +31,7 @@ public abstract class GuiTitleMixin {
 	private int titleFadeOutTime;
 
 	@Inject(method = "extractTitle", at = @At("HEAD"), cancellable = true)
-	private void clientify$titleTweaks(GuiGraphicsExtractor g, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void clientify$titleTweaks(GuiGraphicsExtractor g, CallbackInfo ci) {
 		TitleModule.Settings s = TitleModule.active();
 		if (s == null) {
 			return;
@@ -42,7 +40,7 @@ public abstract class GuiTitleMixin {
 		if (s.disableTitles || this.title == null || this.titleTime <= 0) {
 			return;
 		}
-		float f = this.titleTime - deltaTracker.getGameTimeDeltaPartialTick(false);
+		float f = this.titleTime - g.deltaTracker().getGameTimeDeltaPartialTick(false);
 		int alpha = 255;
 		if (this.titleTime > this.titleFadeOutTime + this.titleStayTime) {
 			float fadeIn = this.titleFadeInTime + this.titleStayTime + this.titleFadeOutTime - f;
@@ -51,7 +49,7 @@ public abstract class GuiTitleMixin {
 		if (this.titleTime <= this.titleFadeOutTime) {
 			alpha = (int) (f * 255.0F / this.titleFadeOutTime);
 		}
-		alpha = Mth.clamp(alpha, 0, 255);
+		alpha = Math.clamp(alpha, 0, 255);
 		if (alpha <= 0) {
 			return;
 		}

@@ -9,16 +9,17 @@ import dev.clientify.client.gui.ModuleSettingsScreen;
 import dev.clientify.client.gui.SettingsRowsScreen;
 import dev.clientify.client.hud.HudModule;
 import dev.clientify.client.util.Colors;
+import dev.clientify.client.util.RuntimeTexture;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
@@ -137,12 +138,12 @@ public class AttackIndicatorModule extends HudModule {
 			};
 		}
 
-		public SoundEvent sound() {
+		public Holder<SoundEvent> sound() {
 			return switch (this) {
-				case PLING -> SoundEvents.NOTE_BLOCK_PLING.value();
-				case BELL -> SoundEvents.NOTE_BLOCK_BELL.value();
-				case EXPERIENCE -> SoundEvents.EXPERIENCE_ORB_PICKUP;
-				case CLICK -> SoundEvents.UI_BUTTON_CLICK.value();
+				case PLING -> SoundEvents.NOTE_BLOCK_PLING;
+				case BELL -> SoundEvents.NOTE_BLOCK_BELL;
+				case EXPERIENCE -> Holder.direct(SoundEvents.EXPERIENCE_ORB_PICKUP);
+				case CLICK -> SoundEvents.UI_BUTTON_CLICK;
 			};
 		}
 	}
@@ -261,8 +262,8 @@ public class AttackIndicatorModule extends HudModule {
 	private static AttackIndicatorModule instance;
 	/** Cooldown last tick, so the sound fires once as it crosses rather than every tick after. */
 	private float lastProgress = 1f;
-	private DynamicTexture loadingTex;
-	private DynamicTexture readyTex;
+	private RuntimeTexture loadingTex;
+	private RuntimeTexture readyTex;
 	private String appliedLoading;
 	private String appliedReady;
 	private int appliedLoadingGrid;
@@ -482,7 +483,7 @@ public class AttackIndicatorModule extends HudModule {
 		}
 
 		Rect r = bounds(mc, g.guiWidth(), g.guiHeight());
-		var pipeline = s.vanillaBlend ? RenderPipelines.CROSSHAIR : RenderPipelines.GUI_TEXTURED;
+		var pipeline = s.vanillaBlend ? GuiPipeline.CROSSHAIR : GuiPipeline.TEXTURED;
 		if (s.mode != Mode.CUSTOM) {
 			renderVanillaStyle(g, s, r, pipeline, progress, ready, inRange);
 			return;
@@ -559,7 +560,7 @@ public class AttackIndicatorModule extends HudModule {
 	 * full-size scaled draw is the only way the bar can both fill and follow the scale slider.
 	 */
 	private void renderVanillaStyle(GuiGraphicsExtractor g, Settings s, Rect r,
-			com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline, float progress, boolean ready,
+			net.minecraft.client.gui.GuiPipeline pipeline, float progress, boolean ready,
 			boolean inRange) {
 		int x = Math.round(r.x());
 		int y = Math.round(r.y());
@@ -597,9 +598,8 @@ public class AttackIndicatorModule extends HudModule {
 		String loadingKey = s.loadingGrid + ":" + String.join("", s.loadingPixels);
 		if (!loadingKey.equals(appliedLoading)) {
 			if (loadingTex == null || appliedLoadingGrid != s.loadingGrid) {
-				loadingTex = new DynamicTexture(() -> "Clientify attack indicator loading",
+				loadingTex = RuntimeTexture.register(LOADING_TEX, "Clientify attack indicator loading",
 						new NativeImage(s.loadingGrid, s.loadingGrid, true));
-				mc.getTextureManager().register(LOADING_TEX, loadingTex);
 				appliedLoadingGrid = s.loadingGrid;
 			}
 			upload(loadingTex, s.loadingPixels, s.loadingGrid);
@@ -608,9 +608,8 @@ public class AttackIndicatorModule extends HudModule {
 		String readyKey = s.readyGrid + ":" + String.join("", s.readyPixels);
 		if (!readyKey.equals(appliedReady)) {
 			if (readyTex == null || appliedReadyGrid != s.readyGrid) {
-				readyTex = new DynamicTexture(() -> "Clientify attack indicator ready",
+				readyTex = RuntimeTexture.register(READY_TEX, "Clientify attack indicator ready",
 						new NativeImage(s.readyGrid, s.readyGrid, true));
-				mc.getTextureManager().register(READY_TEX, readyTex);
 				appliedReadyGrid = s.readyGrid;
 			}
 			upload(readyTex, s.readyPixels, s.readyGrid);
@@ -618,11 +617,8 @@ public class AttackIndicatorModule extends HudModule {
 		}
 	}
 
-	private static void upload(DynamicTexture texture, List<String> pixels, int n) {
-		NativeImage img = texture.getPixels();
-		if (img == null) {
-			return;
-		}
+	private static void upload(RuntimeTexture texture, List<String> pixels, int n) {
+		NativeImage img = texture.pixels();
 		for (int y = 0; y < n; y++) {
 			String row = y < pixels.size() ? pixels.get(y) : "";
 			for (int x = 0; x < n; x++) {

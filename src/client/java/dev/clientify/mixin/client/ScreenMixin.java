@@ -56,8 +56,7 @@ public class ScreenMixin {
 	 * was drawing scaled for good. The finally puts that beyond reach of a cancel or a throw.
 	 */
 	@WrapMethod(method = "extractRenderStateWithTooltipAndSubtitles")
-	private void clientify$scaleScreen(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
-			float partialTick, Operation<Void> original) {
+	private void clientify$scaleScreen(GuiGraphicsExtractor guiGraphics, Operation<Void> original) {
 		float scale = GuiScaleModule.beginScreenDraw((Screen) (Object) this);
 		boolean pushed = scale != 1f;
 		if (pushed) {
@@ -65,7 +64,7 @@ public class ScreenMixin {
 			guiGraphics.pose().scale(scale, scale);
 		}
 		try {
-			original.call(guiGraphics, mouseX, mouseY, partialTick);
+			original.call(guiGraphics);
 		} finally {
 			GuiScaleModule.endScreenDraw();
 			if (pushed) {

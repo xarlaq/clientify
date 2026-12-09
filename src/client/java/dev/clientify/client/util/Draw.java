@@ -2,7 +2,7 @@ package dev.clientify.client.util;
 
 import dev.clientify.client.gui.Textures;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 /**
  * Shape helpers on GuiGraphicsExtractor only — no custom shaders, so everything works unchanged on
@@ -104,10 +104,10 @@ public final class Draw {
 		g.fill(x + r, y, x + w - r, y + r, argb);
 		g.fill(x + r, y + h - r, x + w - r, y + h, argb);
 		int n = Textures.SIZE;
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_TL, x, y, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_TR, x + w - r, y, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_BL, x, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_BR, x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_TL, x, y, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_TR, x + w - r, y, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_BL, x, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_BR, x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
 	}
 
 	/**
@@ -129,10 +129,10 @@ public final class Draw {
 		g.fill(x, y + r, x + t, y + h - r, argb);             // left
 		g.fill(x + w - t, y + r, x + w, y + h - r, argb);     // right
 		int n = Textures.SIZE;
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.RING_TL, x, y, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.RING_TR, x + w - r, y, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.RING_BL, x, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.RING_BR, x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.RING_TL, x, y, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.RING_TR, x + w - r, y, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.RING_BL, x, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, Textures.RING_BR, x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
 	}
 
 	/**
@@ -163,10 +163,10 @@ public final class Draw {
 		g.fill(x, y + r, x + t, y + h - r, argb);
 		g.fill(x + w - t, y + r, x + w, y + h - r, argb);
 		int n = Textures.SIZE;
-		g.blit(RenderPipelines.GUI_TEXTURED, rings[0], x, y, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, rings[1], x + w - r, y, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, rings[2], x, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
-		g.blit(RenderPipelines.GUI_TEXTURED, rings[3], x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, rings[0], x, y, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, rings[1], x + w - r, y, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, rings[2], x, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
+		g.blit(GuiPipeline.TEXTURED, rings[3], x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, argb);
 	}
 
 	public static void roundedFill(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int argb) {
@@ -283,9 +283,9 @@ public final class Draw {
 		int n = Textures.SIZE;
 		int cTop = dev.clientify.client.util.Colors.lerp(top, bottom, (float) r * 0.5f / hh);
 		int cBot = dev.clientify.client.util.Colors.lerp(top, bottom, (float) (h - r * 0.5f) / hh);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_TL, x, y, 0f, 0f, r, r, n, n, n, n, cTop);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_TR, x + w - r, y, 0f, 0f, r, r, n, n, n, n, cTop);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_BL, x, y + h - r, 0f, 0f, r, r, n, n, n, n, cBot);
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.CORNER_BR, x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, cBot);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_TL, x, y, 0f, 0f, r, r, n, n, n, n, cTop);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_TR, x + w - r, y, 0f, 0f, r, r, n, n, n, n, cTop);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_BL, x, y + h - r, 0f, 0f, r, r, n, n, n, n, cBot);
+		g.blit(GuiPipeline.TEXTURED, Textures.CORNER_BR, x + w - r, y + h - r, 0f, 0f, r, r, n, n, n, n, cBot);
 	}
 }

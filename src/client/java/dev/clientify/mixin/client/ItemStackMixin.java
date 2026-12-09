@@ -3,6 +3,7 @@ package dev.clientify.mixin.client;
 import dev.clientify.client.modules.ShulkerTooltipModule;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
@@ -28,7 +29,7 @@ public abstract class ItemStackMixin {
 		ItemContainerContents contents = self.get(DataComponents.CONTAINER);
 		if (contents != null && contents.nonEmptyItems().iterator().hasNext()) {
 			DyeColor color = box.getColor();
-			int tint = color != null ? color.getTextureDiffuseColor() : 0;
+			int tint = color != null ? CommonColors.TEXTURE_TINT_COLORS.pick(color) : 0;
 			cir.setReturnValue(Optional.of(new ShulkerTooltipModule.ShulkerGridTooltip(contents, tint)));
 		}
 	}

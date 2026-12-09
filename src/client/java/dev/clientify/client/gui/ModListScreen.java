@@ -12,7 +12,7 @@ import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -261,8 +261,11 @@ public class ModListScreen extends PanelScreen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(g, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
+		super.extractRenderState(g);
 
 		List<HudModule> mods = filtered();
 		boolean carrying = dragging && pressed != null;
@@ -340,7 +343,7 @@ public class ModListScreen extends PanelScreen {
 		if (Textures.ensure()) {
 			int n = Textures.SIZE;
 			boolean overGear = hover && mouseX >= gearX - 4;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.GEAR, gearX, y + (CARD_H - 10) / 2,
+			g.blit(GuiPipeline.TEXTURED, Textures.GEAR, gearX, y + (CARD_H - 10) / 2,
 					0f, 0f, 10, 10, n, n, n, n, overGear ? 0xFFFFFFFF : (on ? Ui.GOOD : 0xFF62626B));
 		}
 	}

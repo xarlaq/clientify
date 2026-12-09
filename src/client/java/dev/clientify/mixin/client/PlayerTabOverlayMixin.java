@@ -38,6 +38,8 @@ public abstract class PlayerTabOverlayMixin {
 		return decorated == null ? original : decorated;
 	}
 
+	// 26.4 moved the key check into extractRenderState(g), which then calls extractContents with
+	// the old arguments and the old body unchanged, so every hook here targets extractContents.
 	/**
 	 * One wrapper around the list, rather than a push at the head and a pop at the return.
 	 *
@@ -46,7 +48,7 @@ public abstract class PlayerTabOverlayMixin {
 	 * flag stayed set, the next frame pushed again on top of it. The finally closes both whatever
 	 * happens.
 	 */
-	@WrapMethod(method = "extractRenderState")
+	@WrapMethod(method = "extractContents")
 	private void clientify$tabList(GuiGraphicsExtractor g, int width, Scoreboard scoreboard,
 			@Nullable Objective objective, Operation<Void> original) {
 		TabModule.Settings s = TabModule.active();
@@ -76,21 +78,21 @@ public abstract class PlayerTabOverlayMixin {
 		}
 	}
 
-	@ModifyExpressionValue(method = "extractRenderState",
+	@ModifyExpressionValue(method = "extractContents",
 			at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;header:Lnet/minecraft/network/chat/Component;"))
 	private Component clientify$hideHeader(Component original) {
 		TabModule.Settings s = TabModule.active();
 		return s != null && s.hideHeader ? null : original;
 	}
 
-	@ModifyExpressionValue(method = "extractRenderState",
+	@ModifyExpressionValue(method = "extractContents",
 			at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;footer:Lnet/minecraft/network/chat/Component;"))
 	private Component clientify$hideFooter(Component original) {
 		TabModule.Settings s = TabModule.active();
 		return s != null && s.hideFooter ? null : original;
 	}
 
-	@WrapOperation(method = "extractRenderState",
+	@WrapOperation(method = "extractContents",
 			at = @At(value = "INVOKE",
 					target = "Lnet/minecraft/client/gui/components/PlayerFaceExtractor;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;IIIZZI)V"))
 	private void clientify$hideHeads(GuiGraphicsExtractor g, Identifier skin, int x, int y, int size,
@@ -102,7 +104,7 @@ public abstract class PlayerTabOverlayMixin {
 	}
 
 	/** Recolors the tab list's own fills: panel background vs per-player row strips. */
-	@WrapOperation(method = "extractRenderState",
+	@WrapOperation(method = "extractContents",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"))
 	private void clientify$tabFills(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int color,
 			Operation<Void> original) {

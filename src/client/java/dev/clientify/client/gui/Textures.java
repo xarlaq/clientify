@@ -2,10 +2,9 @@ package dev.clientify.client.gui;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.clientify.client.ClientifyClient;
+import dev.clientify.client.util.RuntimeTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -90,7 +89,7 @@ public final class Textures {
 	}
 
 	private static void register(Minecraft mc, Identifier id, NativeImage img) {
-		mc.getTextureManager().register(id, new LinearTexture(img));
+		RuntimeTexture.register(id, "clientify-ui", img, true);
 	}
 
 	/** Quarter-disc coverage mask; arc centre (cx,cy) is the inner corner of the tile. */
@@ -515,11 +514,4 @@ public final class Textures {
 		return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 	}
 
-	/** DynamicTexture forced to LINEAR sampling for smooth up/down-scaling. */
-	private static final class LinearTexture extends DynamicTexture {
-		LinearTexture(NativeImage img) {
-			super(() -> "clientify-ui", img);
-			this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-		}
-	}
 }

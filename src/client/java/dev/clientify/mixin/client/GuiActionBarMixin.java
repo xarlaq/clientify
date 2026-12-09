@@ -1,7 +1,6 @@
 package dev.clientify.mixin.client;
 
 import dev.clientify.client.modules.ActionBarModule;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -27,7 +26,7 @@ public abstract class GuiActionBarMixin {
 	private boolean animateOverlayMessageColor;
 
 	@Inject(method = "extractOverlayMessage", at = @At("HEAD"), cancellable = true)
-	private void clientify$actionBarTweaks(GuiGraphicsExtractor g, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void clientify$actionBarTweaks(GuiGraphicsExtractor g, CallbackInfo ci) {
 		ActionBarModule.Settings s = ActionBarModule.active();
 		if (s == null) {
 			return;
@@ -36,7 +35,7 @@ public abstract class GuiActionBarMixin {
 		if (s.hide || this.overlayMessageString == null || this.overlayMessageTime <= 0) {
 			return;
 		}
-		float f = this.overlayMessageTime - deltaTracker.getGameTimeDeltaPartialTick(false);
+		float f = this.overlayMessageTime - g.deltaTracker().getGameTimeDeltaPartialTick(false);
 		int alpha = Math.min(255, (int) (f * 255.0F / 20.0F));
 		if (alpha <= 0) {
 			return;

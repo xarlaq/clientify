@@ -16,7 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -90,7 +90,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 				applyHex(v);
 			}
 		});
-		hexBox.visible = false;
+		hexBox.setVisible(false);
 		addRenderableWidget(hexBox);
 		initRows();
 	}
@@ -136,7 +136,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 				&& my >= rowY0 && my <= rowY1;
 		if (Textures.ensure()) {
 			int n = Textures.SIZE;
-			g.blit(RenderPipelines.GUI_TEXTURED, Textures.RESET, resetX(), ry, 0f, 0f, RESET_W, RESET_W,
+			g.blit(GuiPipeline.TEXTURED, Textures.RESET, resetX(), ry, 0f, 0f, RESET_W, RESET_W,
 					n, n, n, n, hover ? Ui.TEXT : 0x66EDEDF2);
 		}
 		if (hover) {
@@ -154,7 +154,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 		expandedSpec = null;
 		editB = false;
 		if (hexBox != null) {
-			hexBox.visible = false;
+			hexBox.setVisible(false);
 		}
 	}
 
@@ -431,7 +431,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 						continue;
 					}
 					int cx = (int) (t.x() + t.w() * i / (icons.length - 1f)) - 4;
-					g.blit(RenderPipelines.GUI_TEXTURED, icons[i], cx, y + 13, 0f, 0f, 8, 8, n, n, n, n,
+					g.blit(GuiPipeline.TEXTURED, icons[i], cx, y + 13, 0f, 0f, 8, 8, n, n, n, n,
 							0xB2EDEDF2);
 				}
 			}
@@ -524,7 +524,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 			g.pose().pushMatrix();
 			g.pose().rotateAbout(spin * ((float) Math.PI / 180f), x + 6f, y + 6f);
 		}
-		g.blit(RenderPipelines.GUI_TEXTURED, Textures.GEAR, x, y, 0f, 0f, 12, 12, n, n, n, n,
+		g.blit(GuiPipeline.TEXTURED, Textures.GEAR, x, y, 0f, 0f, 12, 12, n, n, n, n,
 				lit ? Ui.TEXT : 0x66EDEDF2);
 		if (spin != 0f) {
 			g.pose().popMatrix();
@@ -1017,7 +1017,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 			if (expandedSpec != null) {
 				syncHexBox();
 			} else {
-				hexBox.visible = false;
+				hexBox.setVisible(false);
 			}
 			return true;
 		}));
@@ -1059,7 +1059,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 				if (expandedSpec != null) {
 					syncHexBox();
 				} else {
-					hexBox.visible = false;
+					hexBox.setVisible(false);
 				}
 				return true;
 			}
@@ -1132,7 +1132,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 				Ui.str(g, editB ? "Editing B" : "Editing A", x0 + 42, lay[4] + 3, Ui.TEXT_DIM);
 			}
 			hexBox.moveTo(x0, lay[5]);
-			hexBox.visible = true;
+			hexBox.setVisible(true);
 		}, (e, y) -> {
 			ModuleSettings.ColorSpec spec = specGet.get();
 			Rect sv = svRect(y, ind);
@@ -1753,7 +1753,7 @@ public abstract class SettingsRowsScreen extends PanelScreen {
 	@Override
 	protected void renderMain(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
 		renderRowsHeader(g, mouseX, mouseY);
-		hexBox.visible = false;
+		hexBox.setVisible(false);
 		onRowsRenderStart();
 
 		List<Row> rows = buildRows();

@@ -1,9 +1,8 @@
 package dev.clientify.client.gui;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.clientify.client.ClientifyClient;
+import dev.clientify.client.util.RuntimeTexture;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -15,8 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -178,7 +176,7 @@ public final class MenuFont {
 				img.setPixel(x, y, (a << 24) | 0x00FFFFFF);
 			}
 		}
-		Minecraft.getInstance().getTextureManager().register(set.atlasId, new LinearTex(img));
+		RuntimeTexture.register(set.atlasId, "clientify-menu-font", img, true);
 
 		set.atlasW = atlasW;
 		set.atlasH = atlasH;
@@ -284,7 +282,7 @@ public final class MenuFont {
 				continue;
 			}
 			if (c != ' ') {
-				g.blit(RenderPipelines.GUI_TEXTURED, set.atlasId, penX, py,
+				g.blit(GuiPipeline.TEXTURED, set.atlasId, penX, py,
 						(float) gl.u, (float) gl.v, gl.w, gl.h, gl.w, gl.h, set.atlasW, set.atlasH,
 						colorByIndex.applyAsInt(i));
 			}
@@ -292,10 +290,4 @@ public final class MenuFont {
 		}
 	}
 
-	private static final class LinearTex extends DynamicTexture {
-		LinearTex(NativeImage img) {
-			super(() -> "clientify-menu-font", img);
-			this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-		}
-	}
 }

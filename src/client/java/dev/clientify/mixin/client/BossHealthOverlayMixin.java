@@ -78,8 +78,8 @@ public abstract class BossHealthOverlayMixin {
 	/** Recolors the bar sprites by swapping in the tinted blitSprite overload. */
 	@WrapOperation(method = "extractBar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/world/BossEvent;I[Lnet/minecraft/resources/Identifier;[Lnet/minecraft/resources/Identifier;)V",
 			at = @At(value = "INVOKE",
-					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V"))
-	private void clientify$barColor(GuiGraphicsExtractor g, com.mojang.renderpearl.api.pipeline.RenderPipeline pipeline,
+					target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIIIIIII)V"))
+	private void clientify$barColor(GuiGraphicsExtractor g, net.minecraft.client.gui.GuiPipeline pipeline,
 			net.minecraft.resources.Identifier sprite, int texW, int texH, int u, int v, int x, int y,
 			int w, int h, Operation<Void> original) {
 		int tint = BossBarModule.barTint();

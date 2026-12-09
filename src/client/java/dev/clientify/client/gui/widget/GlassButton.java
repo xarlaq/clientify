@@ -38,9 +38,12 @@ public class GlassButton extends AbstractButton {
 	}
 
 	@Override
-	protected void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	protected void extractContents(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
+		float partialTick = g.partialTicks();
 		int x = getX(), y = getY(), w = getWidth(), h = getHeight();
-		boolean hovered = isHoveredOrFocused();
+		boolean hovered = isHovered() || isFocused();
 		switch (style) {
 			case PRIMARY -> Draw.smoothRounded(g, x, y, w, h, Draw.R_SMALL,
 					hovered ? Ui.accent() : Ui.accentDim());
