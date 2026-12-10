@@ -6,6 +6,15 @@
 
 Clientify now also runs on Minecraft 26.4.
 
+### New
+
+- **Armor HUD: durability over Slot Frames.** With Slot Frames connected in the horizontal layout,
+  the durability text used to be hidden. It now shows in a line above or under the slots, set by
+  the new Text Position option for the horizontal layout. Numbers too wide for a slot shrink to
+  fit, and item names stay hidden over a connected row.
+- **Armor HUD: low durability sound.** An optional sound (Item Break, Crack, Anvil or Pling) plays
+  once when a piece of armour you wear wears down to a set durability, 50 by default.
+
 ### Performance
 
 - **Background blur check.** The game asks for the blur strength every frame, and Clientify
