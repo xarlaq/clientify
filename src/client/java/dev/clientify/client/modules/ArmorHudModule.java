@@ -14,7 +14,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -36,6 +38,32 @@ public class ArmorHudModule extends HudModule {
 	/** Where the text sits relative to the icon (vertical layout only). */
 	public enum TextPos {
 		RIGHT, LEFT, ABOVE, UNDER
+	}
+
+	/** What the low-durability warning sounds like. Vanilla sounds, so a resource pack restyles them too. */
+	public enum WarnSound {
+		BREAK("Item Break", "entity.item.break"),
+		CRACK("Crack", "item.wolf_armor.crack"),
+		ANVIL("Anvil", "block.anvil.land"),
+		PLING("Pling", "block.note_block.pling");
+
+		private final String label;
+		private final String path;
+
+		WarnSound(String label, String path) {
+			this.label = label;
+			this.path = path;
+		}
+
+		public String label() {
+			return label;
+		}
+
+		/** By name rather than the SoundEvents field: those change type between versions, the names do not. */
+		public SoundEvent event() {
+			return SoundEvent.createVariableRangeEvent(
+					net.minecraft.resources.Identifier.withDefaultNamespace(path));
+		}
 	}
 
 	private static final EquipmentSlot[] ARMOR = {
@@ -105,6 +133,17 @@ public class ArmorHudModule extends HudModule {
 		public boolean connectedSlots = true;
 		/** Keep a slot for a piece you are not wearing, so the block does not resize as you take hits. */
 		public boolean showEmpty = false;
+		/**
+		 * The horizontal layout's text above the pieces rather than under them. Its own setting, not
+		 * {@link #textPos}: switching layouts should not carry a column's Left or Right into a row.
+		 */
+		public boolean rowTextAbove = false;
+
+		/** A sound once, when a worn armour piece wears down to {@link #lowDuraAt} durability left. */
+		public boolean lowDuraSound = false;
+		public int lowDuraAt = 50;
+		public WarnSound lowDuraSoundType = WarnSound.BREAK;
+		public float lowDuraVolume = 1f;
 
 		public boolean showMainHand = false;
 		public boolean showOffHand = false;
@@ -229,6 +268,10 @@ public class ArmorHudModule extends HudModule {
 					},
 					() -> s.textPos = cycle(s.textPos, -1), () -> s.textPos = cycle(s.textPos, 1),
 					() -> s.textPos = TextPos.RIGHT));
+		} else {
+			rows.add(screen.cycleRow("Text Position", () -> s.rowTextAbove ? "Above" : "Under",
+					() -> s.rowTextAbove = !s.rowTextAbove, () -> s.rowTextAbove = !s.rowTextAbove,
+					() -> s.rowTextAbove = d.rowTextAbove));
 		}
 		rows.add(screen.cycleRow("Durability Text",
 				() -> switch (s.durability) {
@@ -254,9 +297,9 @@ public class ArmorHudModule extends HudModule {
 		if (s.slotBackground && s.connectedSlots && s.separatePositions) {
 			rows.add(screen.note(() -> "Connected has no effect while each piece has its own position."));
 		} else if (textSuppressed(s) && (s.itemName || s.durability != DuraFormat.NONE)) {
-			rows.add(screen.note(() -> s.layout == Layout.HORIZONTAL
-					? "Text is hidden while connected in a row. Use Vertical layout to keep it."
-					: "Text is hidden while connected. Put it Left or Right to keep it."));
+			rows.add(screen.note(() -> "Text is hidden while connected. Put it Left or Right to keep it."));
+		} else if (connectedRow(s) && s.itemName) {
+			rows.add(screen.note(() -> "Item names do not fit over a connected row; durability still shows."));
 		}
 		rows.add(screen.dualToggle("Helmet", () -> s.showHelmet, v -> s.showHelmet = v,
 				"Chestplate", () -> s.showChest, v -> s.showChest = v));
@@ -267,6 +310,28 @@ public class ArmorHudModule extends HudModule {
 		rows.add(screen.dualToggle("Move Separately", () -> s.separatePositions,
 				v -> s.separatePositions = v,
 				"Hide Unbreakable", () -> s.hideUnbreakable, v -> s.hideUnbreakable = v));
+		rows.add(screen.withTooltip(
+				screen.toggle("Low Durability Sound", () -> s.lowDuraSound, v -> s.lowDuraSound = v,
+						() -> s.lowDuraSound = d.lowDuraSound),
+				"Plays once when a piece of armour you wear wears\n"
+						+ "down to the durability set below. Armour only."));
+		if (s.lowDuraSound) {
+			rows.add(screen.sliderRow("Warn At", 1f, 200f, 1f, () -> (float) s.lowDuraAt,
+					v -> s.lowDuraAt = Math.round(v), "%.0f", () -> s.lowDuraAt = d.lowDuraAt));
+			// Cycling plays the new choice, so it can be picked by ear.
+			rows.add(screen.cycleRow("Sound", () -> s.lowDuraSoundType.label(),
+					() -> {
+						s.lowDuraSoundType = cycle(s.lowDuraSoundType, -1);
+						playWarning(s);
+					},
+					() -> {
+						s.lowDuraSoundType = cycle(s.lowDuraSoundType, 1);
+						playWarning(s);
+					},
+					() -> s.lowDuraSoundType = d.lowDuraSoundType));
+			rows.add(screen.sliderRow("Volume", 0.1f, 2f, 0.05f, () -> s.lowDuraVolume,
+					v -> s.lowDuraVolume = v, "%.2f", () -> s.lowDuraVolume = d.lowDuraVolume));
+		}
 
 		rows.add(screen.toggleGear("Item Name", () -> s.itemName, v -> s.itemName = v,
 				() -> expand("name"), () -> "name".equals(expandedSection), () -> s.itemName = false));
@@ -430,7 +495,8 @@ public class ArmorHudModule extends HudModule {
 		if (stack.isEmpty()) {
 			return lines; // no name, no durability — getHoverName would say "Air"
 		}
-		if (s.itemName) {
+		if (s.itemName && !connectedRow(s)) {
+			// One slot's width is room for a number, not a name.
 			lines.add(List.of(new TextSeg(stack.getHoverName().getString(), s.nameColor)));
 		}
 		List<TextSeg> dura = duraSegs(stack, s);
@@ -491,7 +557,7 @@ public class ArmorHudModule extends HudModule {
 		}
 		float tw = maxTextW(mc, s, stacks);
 		if (s.layout == Layout.HORIZONTAL) {
-			float cell = Math.max(cell(s), tw);
+			float cell = rowCell(s, tw);
 			int gap = rowPieceGap(s, tw);
 			return stacks.size() * (cell + gap) - gap + s.extraW(PAD);
 		}
@@ -550,18 +616,44 @@ public class ArmorHudModule extends HudModule {
 	 *
 	 * <p>A run of slots only reads as a hotbar if the slots touch, and text can only sit between
 	 * them by pushing them apart. Beside the icons — text right or left of a column — there is room
-	 * and the text stays. Above or under them in a column, or under them in a row, there is not:
-	 * the text is dropped rather than drawn across the frames, which is what it used to do.
+	 * and the text stays. A row has room too, in a line above or under the whole strip (see
+	 * {@link #connectedRow}). Above or under each piece of a column there is not: the text is dropped
+	 * rather than drawn across the frames, which is what it used to do.
 	 *
 	 * <p>Dropping the text rather than the run, because a connected strip is the thing that was
 	 * asked for, and the durability bars on the items still show wear without it.
 	 */
 	private boolean textSuppressed(Settings s) {
-		if (!connected(s)) {
-			return false;
-		}
-		return s.layout == Layout.HORIZONTAL
-				|| s.textPos == TextPos.ABOVE || s.textPos == TextPos.UNDER;
+		return connected(s) && s.layout == Layout.VERTICAL
+				&& (s.textPos == TextPos.ABOVE || s.textPos == TextPos.UNDER);
+	}
+
+	/**
+	 * A connected row: its text goes in one line above or under the strip, one number per slot.
+	 *
+	 * <p>The slots cannot move apart for the text, so each number has one slot's pitch and no more:
+	 * a longer one is shrunk to fit ({@link #fitToSlot}) and item names are left out.
+	 */
+	private boolean connectedRow(Settings s) {
+		return connected(s) && s.layout == Layout.HORIZONTAL;
+	}
+
+	/** The width one piece takes across a row: the slot alone in a connected strip, else the wider of slot and text. */
+	private float rowCell(Settings s, float textW) {
+		return connectedRow(s) ? cell(s) : Math.max(cell(s), textW);
+	}
+
+	/**
+	 * How much a line has to shrink to sit over one slot of a connected row: 1 if it fits.
+	 *
+	 * <p>The room is the pitch less two pixels, so neighbouring numbers keep a gap and "263 328" does
+	 * not read as one number. Three digits fit as they are; "100%" and four digits shrink a little,
+	 * Current / Max a lot.
+	 */
+	private float fitToSlot(Minecraft mc, Settings s, List<TextSeg> line) {
+		float w = segsWidth(mc, s, line);
+		float room = PITCH - 2;
+		return w <= room ? 1f : room / w;
 	}
 
 	/** Space between one piece and the next across a row. */
@@ -823,20 +915,36 @@ public class ArmorHudModule extends HudModule {
 		float tw = maxTextW(mc, s, stacks);
 
 		if (s.layout == Layout.HORIZONTAL) {
-			float cell = Math.max(cell(s), tw);
-			if (connected(s)) {
-				drawStrip(g, ox, oy, stacks.size(), scale);
+			boolean joined = connectedRow(s);
+			float cell = rowCell(s, tw);
+			int maxLines = 0;
+			for (ItemStack stack : stacks) {
+				maxLines = Math.max(maxLines, lines(stack, s).size());
+			}
+			// Text above: every icon drops by the tallest block of text, so the icons stay in one line
+			// and each piece's text sits right on top of its own icon.
+			float iconY = s.rowTextAbove && maxLines > 0 ? oy + maxLines * lh + scale : oy;
+			if (joined) {
+				drawStrip(g, ox, iconY, stacks.size(), scale);
 			}
 			float x = ox;
 			for (PieceRef pr : pieces) {
 				ItemStack stack = pr.stack();
 				float iconX = x + (cell - cell(s)) * scale / 2f;
-				drawIcon(g, stack, iconX, oy, scale, s.durabilityBar, mc, s, pr.empty());
-				float ty = oy + (cell(s) + 1) * scale;
-				for (List<TextSeg> line : lines(stack, s)) {
-					float lw = segsWidth(mc, s, line, scale) * scale;
-					drawLine(g, mc, s, line, x + (cell * scale - lw) / 2f, ty, scale);
-					ty += lh;
+				drawIcon(g, stack, iconX, iconY, scale, s.durabilityBar, mc, s, pr.empty());
+				List<List<TextSeg>> lines = lines(stack, s);
+				float[] lineScale = new float[lines.size()];
+				float textH = 0;
+				for (int i = 0; i < lines.size(); i++) {
+					lineScale[i] = joined ? scale * fitToSlot(mc, s, lines.get(i)) : scale;
+					textH += HudText.lineHeight(mc, s, lineScale[i]);
+				}
+				float ty = s.rowTextAbove ? iconY - scale - textH : iconY + (cell(s) + 1) * scale;
+				for (int i = 0; i < lines.size(); i++) {
+					List<TextSeg> line = lines.get(i);
+					float lw = segsWidth(mc, s, line, lineScale[i]) * lineScale[i];
+					drawLine(g, mc, s, line, x + (cell * scale - lw) / 2f, ty, lineScale[i]);
+					ty += HudText.lineHeight(mc, s, lineScale[i]);
 				}
 				x += (cell + rowPieceGap(s, tw)) * scale;
 			}
@@ -854,5 +962,44 @@ public class ArmorHudModule extends HudModule {
 			drawPieceBlock(g, mc, s, pr.stack(), ox, y, tw, scale, pr.empty());
 			y += rowHeight(mc, s, pr.stack()) * scale + rowGap(s) * scale;
 		}
+	}
+
+	// ---- the low-durability sound ----
+
+	/** What each armour slot held last tick and how much it had left, so a drop is heard once. */
+	private final Item[] lastArmor = new Item[ARMOR.length];
+	private final int[] lastLeft = new int[ARMOR.length];
+
+	@Override
+	public void tick(Minecraft mc) {
+		Settings s = (Settings) settings();
+		if (!isEnabled() || !s.lowDuraSound || mc.player == null) {
+			// Forget everything, so switching it on mid-fight does not count as a drop.
+			java.util.Arrays.fill(lastArmor, null);
+			return;
+		}
+		boolean crossed = false;
+		for (int i = 0; i < ARMOR.length; i++) {
+			ItemStack stack = mc.player.getItemBySlot(ARMOR[i]);
+			Item item = stack.isDamageableItem() ? stack.getItem() : null;
+			int left = item == null ? 0 : stack.getMaxDamage() - stack.getDamageValue();
+			// The same item, worn past the mark this tick. Putting on a piece that is already below
+			// it, or swapping one for another, is not a warning.
+			if (item != null && item == lastArmor[i] && lastLeft[i] > s.lowDuraAt && left <= s.lowDuraAt) {
+				crossed = true;
+			}
+			lastArmor[i] = item;
+			lastLeft[i] = left;
+		}
+		if (crossed) {
+			playWarning(s); // once, however many pieces crossed together
+		}
+	}
+
+	/** A UI sound: not placed in the world, so it is as loud wherever you are facing. */
+	private static void playWarning(Settings s) {
+		Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance
+				.forUI(s.lowDuraSoundType.event(), 1f,
+						Math.max(0.05f, s.lowDuraVolume)));
 	}
 }
