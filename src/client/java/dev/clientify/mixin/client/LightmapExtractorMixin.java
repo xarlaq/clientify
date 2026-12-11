@@ -2,10 +2,16 @@ package dev.clientify.mixin.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.clientify.client.modules.FullbrightModule;
+import dev.clientify.client.util.LightmapRefresh;
 import net.minecraft.client.renderer.LightmapRenderStateExtractor;
+import net.minecraft.client.renderer.state.LightmapRenderState;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Slice;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Fullbright: substitutes the gamma the lightmap is built from. Values far above 1 wash it out to
@@ -19,6 +25,39 @@ import org.spongepowered.asm.mixin.injection.Slice;
  */
 @Mixin(LightmapRenderStateExtractor.class)
 public abstract class LightmapExtractorMixin {
+	@Shadow
+	private boolean needsUpdate;
+
+	/** The lightmap texture currently holds Disable Lighting's all-white one. */
+	@Unique
+	private boolean clientify$white;
+
+	/**
+	 * Disable Lighting draws one all-white lightmap and then leaves it alone; otherwise makes sure
+	 * a redraw our modules need is not skipped (see {@link LightmapRefresh}).
+	 *
+	 * <p>White comes out of full ambient light with nothing taken away from it, so the vanilla
+	 * shader does the drawing and this stays clear of the graphics backend.
+	 */
+	@Inject(method = "extract", at = @At("HEAD"), cancellable = true)
+	private void clientify$ownLightmap(LightmapRenderState state, float partialTicks, CallbackInfo ci) {
+		if (FullbrightModule.lightingOff()) {
+			state.needsUpdate = !clientify$white;
+			if (!clientify$white) {
+				state.ambientColor = LightmapRenderStateExtractor.WHITE;
+				state.nightVisionEffectIntensity = 0f;
+				state.darknessEffectScale = 0f;
+				state.bossOverlayWorldDarkening = 0f;
+				state.brightness = 0f;
+				clientify$white = true;
+			}
+			ci.cancel();
+		} else if (LightmapRefresh.take() || clientify$white) {
+			clientify$white = false;
+			this.needsUpdate = true;
+		}
+	}
+
 	@ModifyExpressionValue(
 			method = "extract",
 			slice = @Slice(from = @At(value = "INVOKE",
