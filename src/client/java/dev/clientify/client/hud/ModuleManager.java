@@ -29,6 +29,8 @@ import dev.clientify.client.modules.TimeModule;
 import dev.clientify.client.modules.WaypointsModule;
 import dev.clientify.client.modules.WeatherModule;
 import dev.clientify.client.modules.ZoomModule;
+import dev.clientify.client.util.LightRebuilds;
+import dev.clientify.client.util.LightmapRefresh;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -139,6 +141,9 @@ public final class ModuleManager {
 		for (HudModule module : MODULES.values()) {
 			module.tick(mc);
 		}
+		// after the modules, so a toggle key pressed this tick counts straight away
+		LightmapRefresh.tick();
+		LightRebuilds.tick(mc);
 	}
 
 	public static void save() {

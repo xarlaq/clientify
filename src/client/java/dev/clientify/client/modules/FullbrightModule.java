@@ -18,6 +18,8 @@ import org.lwjgl.glfw.GLFW;
 public class FullbrightModule extends HudModule {
 	public static class Settings extends ModuleSettings {
 		public float brightness = 15f;
+		/** All-white light, and no chunk rebuilds for light changes nobody can see. */
+		public boolean disableLighting = false;
 	}
 
 	private static FullbrightModule instance;
@@ -36,6 +38,11 @@ public class FullbrightModule extends HudModule {
 			return (double) s.brightness;
 		}
 		return null;
+	}
+
+	/** Disable Lighting is in effect: the lightmap stays white and light alone rebuilds nothing. */
+	public static boolean lightingOff() {
+		return instance != null && instance.isEnabled() && instance.settings() instanceof Settings s && s.disableLighting;
 	}
 
 	@Override
@@ -74,8 +81,13 @@ public class FullbrightModule extends HudModule {
 	@Override
 	public void appendSettings(ModuleSettingsScreen screen, List<SettingsRowsScreen.Row> rows) {
 		Settings s = (Settings) settings();
-		rows.add(screen.sliderRow("Brightness", 3f, 15f, 1f, () -> s.brightness,
-				v -> s.brightness = v, "%.0f", () -> s.brightness = 15f));
+		// Nothing left for the slider to do once the light is plain white.
+		if (!s.disableLighting) {
+			rows.add(screen.sliderRow("Brightness", 3f, 15f, 1f, () -> s.brightness,
+					v -> s.brightness = v, "%.0f", () -> s.brightness = 15f));
+		}
+		rows.add(screen.toggle("Disable Lighting", () -> s.disableLighting, v -> s.disableLighting = v,
+				() -> s.disableLighting = false));
 		// Bound to the real KeyMapping, so it stays in sync with Minecraft's Controls screen.
 		rows.add(screen.keybindRow("Toggle Key", key, () -> {
 			key.setKey(key.getDefaultKey());

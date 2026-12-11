@@ -10,6 +10,19 @@
   fit, and item names stay hidden over a connected row.
 - **Armor HUD: low durability sound.** An optional sound (Item Break, Crack, Anvil or Pling) plays
   once when a piece of armour you wear wears down to a set durability, 50 by default.
+- **Fullbright: Disable Lighting.** A new option that makes everything plain white light, and stops
+  the game rebuilding chunks when only their light changed. Busy lighting, like flickering lamps,
+  costs less; a calm scene runs the same. Off by default.
+
+### Fixes
+
+- **Fullbright with BadOptimizations.** Switching Fullbright on or off did nothing, or only showed
+  much later, when the BadOptimizations mod was installed: it skips light updates it thinks are
+  not needed, and it cannot see Clientify's. Time Changer made it worse by holding the sky still.
+  Fullbright and Time Changer now always get their light update.
+- **Hitboxes on servers that limit the debug screen.** Clientify's hitboxes, and F3+B, stopped
+  working where a server sends reduced debug info. They now keep working there. Invisible players
+  and mobs still never get a box, and the vanilla hitboxes still follow the server's rule.
 
 ## 1.0.2
 

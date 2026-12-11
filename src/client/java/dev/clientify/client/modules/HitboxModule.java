@@ -239,6 +239,21 @@ public class HitboxModule extends HudModule {
 		return cat == s.players || cat == s.monsters || cat == s.animals;
 	}
 
+	/**
+	 * Whether the player has F3+B on.
+	 *
+	 * <p>Reads the player's own choice and not {@code isCurrentlyEnabled}, which turns false when
+	 * the server sends reduced debug info. Servers use that to stop debug views giving away
+	 * players who cannot be seen; these boxes skip invisible entities, so they stay.
+	 */
+	private static boolean switchedOn(Minecraft mc) {
+		return switch (mc.debugEntries.getStatus(DebugScreenEntries.ENTITY_HITBOXES)) {
+			case ALWAYS_ON -> true;
+			case IN_OVERLAY -> mc.debugEntries.isOverlayVisible();
+			case NEVER -> false;
+		};
+	}
+
 	private static AABB boxOf(Entity e, float partialTick) {
 		Vec3 delta = e.getPosition(partialTick).subtract(e.position());
 		return e.getBoundingBox().move(delta);
@@ -260,7 +275,7 @@ public class HitboxModule extends HudModule {
 		}
 		// Only show ours when vanilla hitboxes (F3+B) are on — we replace them (vanilla's are
 		// cancelled by EntityHitboxDebugRendererMixin). Off = nothing shows.
-		if (!mc.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES)) {
+		if (!switchedOn(mc)) {
 			return;
 		}
 		Settings s = (Settings) m.settings();
