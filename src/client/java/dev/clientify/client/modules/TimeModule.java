@@ -116,13 +116,18 @@ public class TimeModule extends HudModule {
 	 * swaps the time of day.
 	 */
 	public static long overrideDayTime(long original) {
+		Long timeOfDay = timeOverride();
+		return timeOfDay == null ? original
+				: original - Math.floorMod(original, 24000L) + Math.floorMod(timeOfDay, 24000L);
+	}
+
+	/** The time of day being shown instead of the world's own, or null while the module is off. */
+	public static Long timeOverride() {
 		TimeModule m = instance;
-		if (m == null || !m.isEnabled() || m.settings() == null) {
-			return original;
+		if (m == null || !m.isEnabled() || !(m.settings() instanceof Settings s)) {
+			return null;
 		}
-		Settings s = (Settings) m.settings();
-		long timeOfDay = s.preset == Preset.CUSTOM ? (long) s.customTime : s.preset.time;
-		return original - Math.floorMod(original, 24000L) + Math.floorMod(timeOfDay, 24000L);
+		return s.preset == Preset.CUSTOM ? (long) s.customTime : s.preset.time;
 	}
 
 	@Override
