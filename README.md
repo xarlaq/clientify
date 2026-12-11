@@ -47,7 +47,7 @@ appearance system.
 | --- | --- |
 | **Attack Indicator** | Restyle the attack cooldown indicator, or put it where you want. |
 | **Custom Crosshair** | Presets, or draw your own pixel by pixel. |
-| **Fullbright** | Light up the whole world. |
+| **Fullbright** | Light up the whole world, or turn lighting off altogether. |
 | **GUI Scale** | Scale the hotbar and the inventory independently. |
 | **Hit Color** | Recolour the red damage flash on entities. |
 | **Hitboxes** | Customisable entity hitboxes, without F3+B turning on everything else. |

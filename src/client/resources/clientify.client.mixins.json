@@ -14,6 +14,7 @@
 		"BossHealthOverlayMixin",
 		"CameraHudFovAccessor",
 		"CameraMixin",
+		"ClientChunkCacheMixin",
 		"ClientClockManagerMixin",
 		"ClientClockInstanceMixin",
 		"ClientPacketListenerMixin",
@@ -33,6 +34,7 @@
 		"GuiTitleMixin",
 		"ItemLayerFoilMixin",
 		"ItemModelResolverMixin",
+		"KeyboardHandlerMixin",
 		"HumanoidArmorLayerMixin",
 		"ItemContainerContentsMixin",
 		"FirstPersonHandsMixin",
@@ -52,6 +54,7 @@
 		"PictureInPictureRendererMixin",
 		"PlayerTabOverlayMixin",
 		"ScreenMixin",
+		"ClientLevelLightMixin",
 		"ClientLevelPrecipitationMixin",
 		"WindowMixin",
 		"SlotWidgetMixin"
